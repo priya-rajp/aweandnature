@@ -87,6 +87,28 @@ footer{text-align:center}
 .grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
 @media (max-width:760px){.grid-2{grid-template-columns:1fr}}
 </style>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<style>:root{color-scheme:light;--bg:#f1ede4;--card:#e9e3d8;--ink:#171614;--muted:#5d5851;--line:#d5cec1;--accent:#7d2a26;--warm:#8f3b30;--paper:var(--bg);--serif:"Inter Tight",system-ui,sans-serif;--sans:"Inter Tight",system-ui,sans-serif}
+body{font-family:var(--sans);background:var(--bg)}
+h1,h2,h3{font-family:var(--serif);font-weight:500;letter-spacing:-.02em}
+header{background:var(--bg);border-bottom:0;backdrop-filter:none}
+header .wrap,header .container{max-width:none;padding-left:32px;padding-right:32px}
+header nav a{text-transform:uppercase;letter-spacing:.06em;font-size:.74rem;font-weight:600;color:var(--ink)}
+header .name,header .brand{text-transform:uppercase;font-weight:600;font-size:.85rem;letter-spacing:.06em}
+section{border-top:0}
+section.cv-sec{border-bottom:1px solid var(--line)}
+.card,.kv-grid,.entry-list .entry,.entry-list .entry:last-child,table{border-radius:2px;background:var(--card)}
+.btn,.pill-link{border-radius:2px}
+.lede,.bio{font-weight:400}
+#field{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+body>header{z-index:20}
+.reveal .rv{opacity:0;transform:translateY(36px);transition:opacity .8s ease,transform .8s ease}
+.reveal .rv.in{opacity:1;transform:none}
+#dot{position:fixed;left:0;top:0;width:14px;height:14px;margin:-7px;border-radius:50%;background:var(--accent);opacity:.55;pointer-events:none;z-index:40;display:none}
+.bigname{font-size:clamp(2.4rem,8vw,6rem);line-height:.98;text-transform:uppercase;letter-spacing:-.02em;color:var(--ink);margin:0 0 24px}
+footer{text-align:left;padding:72px 0 40px}
+@media print{#field,#dot,.side{display:none}.reveal .rv{opacity:1;transform:none}.screen{min-height:0!important}}
+</style>
 </head>
 <body>
   <header>
@@ -176,7 +198,41 @@ footer{text-align:center}
   </main>
 
   <footer>
-    <div class="container">© 2026 Priya Rajpurohit</div>
+    <div class="container"><p class="bigname">Priya<br>Rajpurohit</p>© 2026 Priya Rajpurohit</div>
   </footer>
+<canvas id="field" aria-hidden="true"></canvas><div id="dot" aria-hidden="true"></div>
+<script>
+(function(){
+var still=matchMedia('(prefers-reduced-motion: reduce)').matches,c=document.getElementById('field'),x=c.getContext('2d'),w,h;
+function size(){var d=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;c.width=w*d;c.height=h*d;x.setTransform(d,0,0,d,0,0)}
+function draw(ms){
+ var t=still?0:ms/1000,max=document.documentElement.scrollHeight-h,p=max>0?scrollY/max:0,i,a,px;
+ x.clearRect(0,0,w,h);x.lineWidth=1;
+ var fade=Math.max(.2,1-scrollY/h);
+ for(i=0;i<14;i++){
+  x.strokeStyle='rgba(125,42,38,'+(.13*fade)+')';x.beginPath();
+  for(px=0;px<=w+12;px+=12){var y=h*.18+i*h*.05+Math.sin(px*.006+t*.5+i*.35)*34+Math.sin(px*.0023-t*.3+i)*48;px?x.lineTo(px,y):x.moveTo(px,y)}
+  x.stroke();
+ }
+ var cx=w*(.5+.4*Math.sin(p*Math.PI*3)),cy=h*(.62+.12*Math.cos(p*Math.PI*4)),R=Math.min(w,h)*.17;
+ var show=Math.min(1,scrollY/(h*.6));
+ for(i=1;i<=7;i++){
+  x.strokeStyle='rgba(23,22,20,'+(.13*show)+')';x.beginPath();
+  for(a=0;a<=6.30;a+=.05){var r=R*i/7+Math.sin(a*8+t*(i%2?1:-1)+p*20)*R*.045;var qx=cx+r*Math.cos(a+p*6),qy=cy+r*Math.sin(a+p*6);a?x.lineTo(qx,qy):x.moveTo(qx,qy)}
+  x.closePath();x.stroke();
+ }
+ if(!still)requestAnimationFrame(draw);
+}
+size();addEventListener('resize',function(){size();if(still)draw(0)});if(still)addEventListener('scroll',function(){draw(0)});draw(0);
+var dot=document.getElementById('dot');
+if(matchMedia('(pointer:fine)').matches&&!still)addEventListener('pointermove',function(e){dot.style.display='block';dot.style.transform='translate('+e.clientX+'px,'+e.clientY+'px)'});
+if(!still&&'IntersectionObserver'in window){
+ var els=document.querySelectorAll('section:not(.profile-head) h2, .entry, .card, .kv-grid, table, #about .wrap>*');
+ var io=new IntersectionObserver(function(l){l.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{rootMargin:'0px 0px -8% 0px'});
+ els.forEach(function(el){el.classList.add('rv');io.observe(el)});
+ document.documentElement.classList.add('reveal');
+}
+})();
+</script>
 </body>
 </html>
